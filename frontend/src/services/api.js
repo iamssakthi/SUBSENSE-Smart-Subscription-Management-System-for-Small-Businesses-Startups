@@ -35,6 +35,7 @@ export const subsAPI = {
   update:  (id, data) => request(`/subscriptions/${id}`, { method: "PUT",    body: JSON.stringify(data) }),
   delete:  (id)     => request(`/subscriptions/${id}`, { method: "DELETE" }),
   stats:   ()       => request("/subscriptions/stats"),
+  overlap: ()       => request("/subscriptions/overlap"),
 };
 
 // ─── Admin ───────────────────────────────────────────────────────────────────

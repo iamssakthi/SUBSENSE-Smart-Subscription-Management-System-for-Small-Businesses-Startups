@@ -17,6 +17,14 @@ const SettingsSchema = new mongoose.Schema({
     type: String,
     default: 'USD',
   },
+  weeklyReport: {
+    type: Boolean,
+    default: false,
+  },
+  dataRetention: {
+    type: Number,
+    default: 30,
+  },
 }, {
   timestamps: true,
 });

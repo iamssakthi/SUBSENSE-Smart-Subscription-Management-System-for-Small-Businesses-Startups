@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Logo from "./Logo";
+import { useAuth } from "../context/AuthContext";
 
 const navItems = [
   { icon: "ti-layout-dashboard", label: "Dashboard", path: "/dashboard" },
@@ -12,6 +13,11 @@ const navItems = [
 export default function Sidebar({ open, onClose }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, logout } = useAuth();
+
+  const initials = user?.name 
+    ? user.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase() 
+    : (user?.email ? user.email.slice(0, 2).toUpperCase() : "U");
 
   return (
     <>
@@ -53,13 +59,15 @@ export default function Sidebar({ open, onClose }) {
         <div className="px-4 py-4 border-t border-[#3B1F6B]">
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#2D1B4E] cursor-pointer transition">
             <div className="w-8 h-8 rounded-full bg-[#A855F7] bg-opacity-20 border border-[#A855F7] border-opacity-30 flex items-center justify-center text-xs font-bold text-[#A855F7]">
-              GK
+              {initials}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white text-xs font-semibold truncate">Gowtham Kumar</p>
-              <p className="text-gray-600 text-xs truncate">Admin</p>
+              <p className="text-white text-xs font-semibold truncate">{user?.name || "User"}</p>
+              <p className="text-gray-600 text-xs truncate">{user?.role || "Viewer"}</p>
             </div>
-            <i className="ti ti-logout text-gray-600 hover:text-gray-400 text-sm" />
+            <button onClick={logout} className="p-1 rounded-lg hover:bg-[#1A0F35] transition">
+              <i className="ti ti-logout text-gray-600 hover:text-red-400 text-sm" />
+            </button>
           </div>
         </div>
       </aside>

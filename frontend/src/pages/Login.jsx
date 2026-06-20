@@ -11,6 +11,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const handleForgotPassword = () => {
+    navigate("/forgot-password");
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -102,7 +106,13 @@ export default function Login() {
                   <input type="checkbox" className="accent-[#A855F7]" />
                   <span className="text-gray-500 text-xs">Remember me</span>
                 </label>
-                <a href="#" className="text-[#A855F7] text-xs hover:underline">Forgot password?</a>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  className="text-[#A855F7] text-xs hover:underline"
+                >
+                  Forgot password?
+                </button>
               </div>
               <button type="submit" disabled={loading}
                 className="w-full bg-gradient-to-r from-[#A855F7] to-[#7C3AED] hover:from-[#9333EA] hover:to-[#6D28D9] active:scale-95 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl transition text-sm tracking-wide shadow-lg shadow-purple-900/40">

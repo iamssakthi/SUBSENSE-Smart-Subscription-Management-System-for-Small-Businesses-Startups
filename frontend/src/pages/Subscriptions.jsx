@@ -20,6 +20,7 @@ function ScoreBar({ score }) {
 export default function Subscriptions() {
   const navigate = useNavigate();
   const [subs, setSubs] = useState([]);
+  const [overlappedSubs, setOverlappedSubs] = useState(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -32,8 +33,23 @@ export default function Subscriptions() {
   const fetchSubs = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const data = await subsAPI.getAll();
+      const [data, overlapData] = await Promise.all([
+        subsAPI.getAll(),
+        subsAPI.overlap()
+      ]);
       setSubs(data.subscriptions || data);
+      
+      const ids = new Set();
+      if (overlapData && overlapData.overlapGroups) {
+        overlapData.overlapGroups.forEach(group => {
+          if (group.subscriptions) {
+            group.subscriptions.forEach(sub => {
+              ids.add(sub.id);
+            });
+          }
+        });
+      }
+      setOverlappedSubs(ids);
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
   }, []);
@@ -128,7 +144,7 @@ export default function Subscriptions() {
                           onChange={e => setSelected(e.target.checked ? filtered.map(s => s._id || s.id) : [])}
                           checked={selected.length === filtered.length && filtered.length > 0} />
                       </th>
-                      {["Name", "Category", "Cost/mo", "Renews", "Health", "Status", ""].map((h, i) => (
+                      {["Name", "Category", "Cost/mo", "Renews", "Health", "Status", "Overlap", ""].map((h, i) => (
                         <th key={i} className={`px-4 py-3 text-left text-xs text-gray-600 font-semibold tracking-widest uppercase ${i > 1 && i < 5 ? "hidden md:table-cell" : ""} ${i === 1 ? "hidden sm:table-cell" : ""}`}>{h}</th>
                       ))}
                     </tr>
@@ -165,6 +181,14 @@ export default function Subscriptions() {
                           <td className="px-4 py-4">
                             <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${sub.status === "active" ? "bg-green-900 bg-opacity-40 text-green-400 border border-green-800" : "bg-yellow-900 bg-opacity-40 text-yellow-400 border border-yellow-800"}`}>
                               {sub.status === "active" ? "Active" : "Review"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span 
+                              title={overlappedSubs.has(id) ? "Multiple active subscriptions detected in the same category." : ""} 
+                              className={`text-xs px-2.5 py-1 rounded-full font-medium ${overlappedSubs.has(id) ? "bg-yellow-900 bg-opacity-40 text-yellow-400 border border-yellow-800 cursor-help" : "bg-green-900 bg-opacity-40 text-green-400 border border-green-800"}`}
+                            >
+                              {overlappedSubs.has(id) ? "⚠ Overlap" : "✓ Clear"}
                             </span>
                           </td>
                           <td className="px-4 py-4 text-right">

@@ -21,6 +21,7 @@ const users = require('./routes/users');
 const subscriptions = require('./routes/subscriptions');
 const auditlogs = require('./routes/auditlogs');
 const settings = require('./routes/settings');
+const admin = require('./routes/admin');
 
 // Mount routers
 app.use('/api/auth', auth);
@@ -28,6 +29,7 @@ app.use('/api/users', users);
 app.use('/api/subscriptions', subscriptions);
 app.use('/api/auditlogs', auditlogs);
 app.use('/api/settings', settings);
+app.use('/api/admin', admin);
 
 app.get('/', (req, res) => {
   res.send('SubSense API is running...');
